@@ -101,4 +101,4 @@ USBRadioPlus APT index and verifies the archive signing key fingerprint.
 
 ## License
 
-GPL-2.0-only.  See [COPYING](COPYING).
+GPL-2.0-or-later.  See [COPYING](COPYING).

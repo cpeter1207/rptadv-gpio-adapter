@@ -1,7 +1,8 @@
-rptadv-gpio-adapter (0.1.0~alpha5-1) UNRELEASED; urgency=medium
+rptadv-gpio-adapter (0.1.0~alpha5-1) unstable; urgency=medium
 
   * Add checked serial modem and held-key evdev capabilities to SONAME 1.
   * Allow CM119 input acquisition with the dedicated PTT output undriven.
+  * License the adapter under GPL-2.0-or-later and publish an image release manifest.
 
  -- codex <codex@localhost>  Fri, 20 Nov 2026 23:00:00 -0600
 
