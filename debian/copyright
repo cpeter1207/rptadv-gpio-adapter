@@ -4,5 +4,5 @@ Source: https://github.com/cpeter1207/rptadv-gpio-adapter
 
 Files: *
 Copyright: 2026 Chris Peterson
-License: GPL-2.0-only
- License: GPL-2.0-only
+License: GPL-2.0-or-later
+ License: GPL-2.0-or-later
