@@ -22,7 +22,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
 		'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian trixie-backports main' \
 		> /etc/apt/sources.list.d/rpt-compiler-backports.list && \
 	apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-		ca-certificates cargo/trixie-backports cppcheck curl debhelper doxygen dpkg-dev \
+		ca-certificates cargo/trixie-backports cppcheck curl/trixie-backports debhelper doxygen dpkg-dev \
 		g++ gcc git graphviz libusb-1.0-0-dev make pkg-config python3 rustc/trixie-backports shellcheck && \
 	rm -rf /var/lib/apt/lists/*
 
