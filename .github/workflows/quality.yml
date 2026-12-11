@@ -1,16 +1,8 @@
-name: Required quality
-
+name: Isolated native GPIO quality image comparison
 on:
-  push:
   pull_request:
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  quality:
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@main
-    with:
-      code_ref: ${{ github.sha }}
-      full: ${{ github.event_name != 'push' }}
+  compare:
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/native-quality-benchmark.yml@435dc1eb4354ce6f937e8640a4dfadac15e59f78
