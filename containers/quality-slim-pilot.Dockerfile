@@ -17,7 +17,8 @@ ENV PATH=/opt/cargo/bin:${PATH}
 
 # Use the same Debian compiler packages for package dependencies and pinned
 # rustup versions for actual macro/build/coverage execution.
-RUN printf '%s\n' \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates && \
+	printf '%s\n' \
 		'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian trixie-backports main' \
 		> /etc/apt/sources.list.d/rpt-compiler-backports.list && \
 	apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
