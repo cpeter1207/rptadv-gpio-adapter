@@ -10,7 +10,7 @@ Rules-Requires-Root: no
 Package: librptadv-gpio-adapter1
 Architecture: any
 Multi-Arch: same
-Depends: ${misc:Depends}, ${shlibs:Depends}, librptadvsignaling1 (>= 0.1.0~alpha1-1)
+Depends: ${misc:Depends}, ${shlibs:Depends}, librptadvsignaling1 (>= 0.1.0~alpha2)
 Description: CM119 HID and Linux parallel GPIO adapter for rpt_advanced
  Versioned dynamic GPIO adapter used by rpt_advanced radio ports.
 

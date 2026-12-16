@@ -165,7 +165,7 @@ debian-package-check: dist-contents-check
 	$(READELF) -d "$(DEBIAN_STAGE)/usr/lib/$(DEBIAN_MULTIARCH)/$(LIBRARY_BASENAME).so.$(SOVERSION)" | grep -F '$(LIBRARY_BASENAME).so.$(SOVERSION)'
 	$(READELF) -d "$(DEBIAN_STAGE)/usr/lib/$(DEBIAN_MULTIARCH)/$(LIBRARY_BASENAME).so.$(SOVERSION)" | grep -F 'libusb-1.0.so'
 	$(READELF) -d "$(DEBIAN_STAGE)/usr/lib/$(DEBIAN_MULTIARCH)/$(LIBRARY_BASENAME).so.$(SOVERSION)" | grep -F 'librptadvsignaling.so.1'
-	dpkg-deb -f "$(DEBIAN_RUNTIME_DEB)" Depends | grep -F 'librptadvsignaling1 (>= 0.1.0~alpha1-1)'
+	dpkg-deb -f "$(DEBIAN_RUNTIME_DEB)" Depends | grep -F 'librptadvsignaling1 (>= 0.1.0~alpha2)'
 	dpkg-deb -f "$(DEBIAN_DEV_DEB)" Depends | grep -F 'librptadvsignaling-dev (>= 0.1.0~alpha1-1)'
 	! $(READELF) -d "$(DEBIAN_STAGE)/usr/lib/$(DEBIAN_MULTIARCH)/$(LIBRARY_BASENAME).so.$(SOVERSION)" | grep -E 'res_usbradio.so|libportaudio.so|libasound.so|libhamlib.so'
 
