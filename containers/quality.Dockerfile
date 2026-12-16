@@ -57,7 +57,7 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
 		> /etc/apt/sources.list.d/usbradioplus.list && \
 	apt-get update && \
 	DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-		librptadvsignaling1=0.1.0~alpha1-1 librptadvsignaling-dev=0.1.0~alpha1-1 && \
+		librptadvsignaling1=0.1.0~alpha2-1 librptadvsignaling-dev=0.1.0~alpha2-1 && \
 	rm -rf /var/lib/apt/lists/*
 
 ENV RPTADV_COVERAGE_TOOLCHAIN=${RUST_NIGHTLY}
