@@ -14,6 +14,13 @@ Production Rust source requires 100% line and branch coverage on Debian 13
 amd64 only.  The coverage job uses the pinned nightly toolchain in
 `containers/quality.Dockerfile`.
 
+On AMD64, run `make platform-verify` once and then `make coverage` in
+the same workspace. The latter verifies the existing report, source,
+providers and caller binaries. It fails if the platform run is incomplete.
+Use `make coverage-generate` for an independent instrumented measurement.
+The optimized library also runs the native callers. Direct Debian builds
+keep their normal tests.
+
 Use the labeled launcher for a disposable local container run:
 
 ```sh

@@ -13,7 +13,7 @@ PYTHON ?= python3
 
 PACKAGE := rptadv-gpio-adapter
 CRATE := rptadv_gpio_adapter
-PACKAGE_VERSION ?= 0.1.0-alpha.5
+PACKAGE_VERSION ?= 0.1.0-alpha.6
 SOVERSION := 1
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -52,7 +52,7 @@ QUALITY_LAUNCHER = tools/run-in-quality-container.sh
 
 SONAME_RUSTFLAGS = $(RUSTFLAGS) -C link-arg=-Wl,-soname,$(LIBRARY_BASENAME).so.$(SOVERSION)
 
-.PHONY: all quality lint static-analysis docs test coverage install install-check \
+.PHONY: all quality lint static-analysis docs test native-test coverage coverage-generate coverage-check install install-check \
 	debian-package-check dist dist-contents-check distcheck platform-verify ci quality-image container-coverage clean FORCE
 
 all: $(LIBRARY_VERSIONED) $(LIBRARY_SONAME) $(LIBRARY_LINK)
@@ -93,6 +93,9 @@ docs: | build
 
 test:
 	$(CARGO) test --all-targets --locked
+	$(MAKE) native-test
+
+native-test:
 	$(MAKE) $(LIBRARY_LINK)
 	CC="$(CC)" PYTHON="$(PYTHON)" bash tests/native.sh "$(LIBRARY_SONAME)" build/native-tests
 
@@ -100,11 +103,22 @@ $(C_SMOKE_BINARY): $(C_SMOKE_SOURCE) $(HEADER) $(LIBRARY_LINK) | build
 	$(CC) -std=c11 -Wall -Wextra -Werror -Iinclude $< -Lbuild \
 		-l$(CRATE) -Wl,-rpath,'$$ORIGIN' -o $@
 
-coverage:
-	rm -rf $(COVERAGE_DIR) $(COVERAGE_TARGET_DIR)
+coverage-generate:
+	rm -rf $(COVERAGE_TARGET_DIR)
 	mkdir -p $(COVERAGE_DIR)
-	RUSTUP_TOOLCHAIN=$(COVERAGE_TOOLCHAIN) CARGO_LLVM_COV_TARGET_DIR=$(abspath $(COVERAGE_TARGET_DIR)) \
-		bash tests/coverage.sh "$(CARGO)" "$(COVERAGE_DIR)" "$(COVERAGE_JSON)" $(CARGO_LLVM_COV)
+	rm -f $(COVERAGE_DIR)/native-evidence.json $(COVERAGE_JSON)
+	set -eu; inputs=$$($(PYTHON) tests/coverage_stamp.py inputs "$(COVERAGE_TOOLCHAIN)"); \
+		RUSTUP_TOOLCHAIN=$(COVERAGE_TOOLCHAIN) CARGO_LLVM_COV_TARGET_DIR=$(abspath $(COVERAGE_TARGET_DIR)) \
+		bash tests/coverage.sh "$(CARGO)" "$(COVERAGE_DIR)" "$(COVERAGE_JSON)" $(CARGO_LLVM_COV); \
+		$(MAKE) coverage-check; \
+		$(PYTHON) tests/coverage_stamp.py record "$(COVERAGE_TOOLCHAIN)" "$$inputs"
+
+coverage:
+	test ! -e $(COVERAGE_DIR)/platform-incomplete
+	$(PYTHON) tests/coverage_stamp.py verify "$(COVERAGE_TOOLCHAIN)"
+	$(MAKE) coverage-check
+
+coverage-check:
 	$(PYTHON) -c 'import json, os, sys; report=json.load(open(sys.argv[1], encoding="utf-8")); root=os.path.realpath(sys.argv[2]); test=os.path.realpath(sys.argv[3]); files={}; [files.setdefault(path, entry["summary"]) for datum in report.get("data", []) for entry in datum.get("files", []) for path in (os.path.realpath(entry["filename"]),) if os.path.commonpath((root,path)) == root and path != test and "{}tests{}".format(os.path.sep,os.path.sep) not in path]; failures=[(path,metric,summary.get(metric,{})) for path,summary in sorted(files.items()) for metric in ("lines","branches") if not isinstance(summary.get(metric),dict) or summary[metric].get("covered") != summary[metric].get("count")]; print("verified production coverage for {} source files".format(len(files))); [print("{}: {} {}/{}".format(path,metric,values.get("covered","missing"),values.get("count","missing")),file=sys.stderr) for path,metric,values in failures]; raise SystemExit(1 if not files or failures else 0)' $(COVERAGE_JSON) $(COVERAGE_PRODUCTION_ROOT) $(COVERAGE_TEST_MODULE)
 
 quality-image:
@@ -113,7 +127,7 @@ quality-image:
 		--file containers/quality.Dockerfile containers
 
 container-coverage: quality-image
-	RPTADV_CONTAINER_PULL=0 $(QUALITY_LAUNCHER) $(QUALITY_IMAGE) $(MAKE) coverage
+	RPTADV_CONTAINER_PULL=0 $(QUALITY_LAUNCHER) $(QUALITY_IMAGE) $(MAKE) coverage-generate
 
 install: all $(PC_FILE)
 	install -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PREFIX)/include/rptadv_gpio_adapter \
@@ -191,7 +205,22 @@ distcheck: dist-contents-check
 	tar -C build/dist-unpacked -xzf build/$(PACKAGE)-$(PACKAGE_VERSION).tar.gz
 	$(MAKE) -C build/dist-unpacked/$(PACKAGE)-$(PACKAGE_VERSION) install-check
 
-platform-verify: test install-check debian-package-check
+# Run the Rust suite once. Also exercise the optimized public ABI on both
+# platforms. Only the subsequent nested package build skips duplicate tests.
+platform-verify:
+ifeq ($(DEBIAN_ARCH),amd64)
+	mkdir -p $(COVERAGE_DIR)
+	touch $(COVERAGE_DIR)/platform-incomplete
+	$(MAKE) coverage-generate
+	$(MAKE) native-test
+else
+	$(MAKE) test
+endif
+	$(MAKE) install-check
+	$(MAKE) DEB_BUILD_OPTIONS="$(DEB_BUILD_OPTIONS) nocheck" debian-package-check
+ifeq ($(DEBIAN_ARCH),amd64)
+	rm -f $(COVERAGE_DIR)/platform-incomplete
+endif
 
 ci: quality platform-verify
 
