@@ -1,3 +1,11 @@
+rptadv-gpio-adapter (0.1.0~alpha6-1) trixie; urgency=medium
+
+  * Publish the signaling alpha2 dependency under a distinct version.
+  * Retain SONAME 1 and the existing C interface.
+  * Reuse the native AMD64 measurement for strict coverage verification.
+
+ -- Codex <codex@users.noreply.github.com>  Sun, 20 Dec 2026 19:02:00 -0600
+
 rptadv-gpio-adapter (0.1.0~alpha5-1) unstable; urgency=medium
 
   * Add checked serial modem and held-key evdev capabilities to SONAME 1.
